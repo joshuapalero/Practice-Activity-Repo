@@ -29,11 +29,15 @@ git commit -am "message"    # stage tracked files and commit (skips new files)
 
 ## 4. History
 ```
-git log --oneline
-git log --oneline --graph --all
-git show <hash>             # one commit's changes
-git blame <file>            # who changed each line
+git log --oneline                 # one line per commit, newest first
+git log                           # full detail: author, date, message
+git log --oneline -5              # only the last 5 commits
+git log --oneline --graph --all   # branches drawn as a graph
+git log --stat                    # which files each commit changed
+git show <hash>                   # one commit's changes
+git blame <file>                  # who changed each line
 ```
+Press `q` to exit the log view and `Space` to scroll down.
 
 ## 5. Undo (match the situation)
 | Situation | Command |
