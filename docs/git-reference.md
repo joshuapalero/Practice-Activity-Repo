@@ -98,3 +98,82 @@ git tag v1.0              # label a commit
 git restore --source=<hash> <file>   # get an old version of a file
 git reflog                # find "lost" commits
 ```
+
+## 10. Troubleshooting
+
+### Push rejected: GH007 "would publish a private email address"
+**Error:**
+```
+remote: error: GH007: Your push would publish a private email address.
+! [remote rejected] main -> main (push declined due to email privacy restrictions)
+```
+**Cause:** GitHub email privacy is on, and the commits use your real email.
+
+**Fix (use the GitHub noreply address, recommended):**
+1. Find your noreply email at https://github.com/settings/emails. Format: `ID+username@users.noreply.github.com`.
+2. Set it:
+   ```
+   git config --global user.email "ID+username@users.noreply.github.com"
+   ```
+3. Rewrite the author on commits that are **not pushed yet**. If a merge commit is on top, drop it first (`git status` must be clean):
+   ```
+   git reset --hard <last-local-commit-hash>
+   git rebase --root --exec "git commit --amend --reset-author --no-edit"
+   git log --format="%h %ae %s"        # verify the email
+   ```
+4. Re-merge the remote work, then push:
+   ```
+   git pull origin main --allow-unrelated-histories --no-edit
+   git push -u origin main
+   ```
+
+**Alternative:** at https://github.com/settings/emails, uncheck "Block command line pushes that expose my email". This leaves your real email public in the history.
+
+Only rewrite commits that have not been pushed.
+
+### Push rejected: "fetch first" or "non-fast-forward"
+**Cause:** the remote has commits you don't have (for example a README that GitHub created).
+
+**Fix:** pull first, then push. Never use `--force` here, because it deletes the remote commits.
+```
+git pull origin main
+git push -u origin main
+```
+If Git says `refusing to merge unrelated histories` (the repo was created separately), add `--allow-unrelated-histories`:
+```
+git pull origin main --allow-unrelated-histories --no-edit
+```
+
+### "Repository not found" or "'origin' does not appear to be a git repository"
+**Cause:** no remote is set, the URL has a typo, the repo doesn't exist, or you are signed in to the wrong account.
+
+**Fix:**
+```
+git remote -v                                   # check the URL
+git remote set-url origin https://github.com/USERNAME/REPO.git
+```
+- Do not type `<` or `>` placeholders in the URL.
+- Create the repo on GitHub first (no README, if you plan to push an existing project).
+
+### "Author identity unknown"
+```
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+### "nothing added to commit" or "no changes added to commit"
+Files were changed but not staged. Run `git status`, then `git add <file>`, then `git commit -m "message"`.
+
+### Edits "disappeared" after `git stash`
+`git stash` shelves uncommitted changes. Restore them with:
+```
+git stash list
+git stash pop
+```
+
+### Quick pre-push checklist
+1. `git status` is clean.
+2. `git log --oneline` shows the commits you expect.
+3. `git remote -v` shows the correct URL.
+4. `git pull` first if the remote has changes.
+5. `git push -u origin main`.
