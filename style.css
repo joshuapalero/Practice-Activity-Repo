@@ -31,3 +31,18 @@ body {
     font-family: system-ui, sans-serif;
     /* YOUR TURN: change one value here (try max-width or margin-top) and see what happens */
 }
+
+
+
+.projects {
+    display: grid grid-template-columns;
+    margin-top: 2px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    max-width: 40ch;
+    color: var(--ink);
+}
+
+.prolist {
+    list-style: square;
+}
